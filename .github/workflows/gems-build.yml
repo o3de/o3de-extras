@@ -351,8 +351,9 @@ jobs:
           fi
           if [ "$BUILD_OTHER" = true ]; then
             # The first four are engine gems the other group links against without declaring them.
+            # OptickProfiler is built separately: it provides the same unique 'Profiler' service as TracyProfiler.
             GEMS="$GEMS EditorPythonBindings EMotionFX PhysX5 ScriptCanvas"
-            GEMS="$GEMS AzQtComponentsForPython MachineLearning OpenXRVk OptickProfiler TracyProfiler XR"
+            GEMS="$GEMS AzQtComponentsForPython MachineLearning OpenXRVk TracyProfiler XR"
           fi
           for gem in $GEMS; do
             "${{ env.ENGINE_PATH }}/scripts/o3de.sh" enable-gem \
@@ -424,7 +425,6 @@ jobs:
             AzQtComponentsForPython AzQtComponentsForPython.Editor \
             MachineLearning MachineLearning.Editor \
             OpenXRVk OpenXRVk.Builders \
-            OptickProfiler \
             TracyProfiler \
             XR; do
             if grep -qxF "$t" <<<"$available"; then
@@ -439,8 +439,26 @@ jobs:
           fi
           cmake --build "$BUILD_DIR" --config profile --target "${targets[@]}" -- -j "$(nproc)"
 
+      # Profiler gems provide the same unique 'Profiler' service, so only one can be enabled per project
+      # (enable-gem and CMake configure both reject it). Swap Tracy for Optick in the same build directory:
+      # engine targets keep their flags, so only the Optick gem is compiled.
+      - name: Build OptickProfiler
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' && env.BUILD_OTHER == 'true' }}
+        run: |
+          "${{ env.ENGINE_PATH }}/scripts/o3de.sh" disable-gem \
+            --project-path "${{ env.PROJECT_PATH }}" \
+            --gem-name TracyProfiler
+          "${{ env.ENGINE_PATH }}/scripts/o3de.sh" enable-gem \
+            --project-path "${{ env.PROJECT_PATH }}" \
+            --gem-name OptickProfiler
+          if [ "$BUILD_SIMULATION" = true ]; then source /opt/ros/${{ env.ROS_DISTRO }}/setup.bash; fi
+          cmake "${{ env.PROJECT_PATH }}/build/linux"
+          cmake --build "${{ env.PROJECT_PATH }}/build/linux" --config profile --target OptickProfiler -- -j "$(nproc)"
+
+      # Only save once configure succeeded: a near-empty cache from an early failure would otherwise
+      # be restored first by later runs instead of an older but useful one.
       - name: Save ccache and 3rdParty packages
-        if: ${{ !cancelled() && steps.cache-restore.outcome == 'success' && steps.cache-restore.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' && steps.cache-restore.outcome == 'success' && steps.cache-restore.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: |
