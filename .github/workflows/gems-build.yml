@@ -437,7 +437,8 @@ jobs:
             echo "::error::None of the other gem targets are defined."
             exit 1
           fi
-          cmake --build "$BUILD_DIR" --config profile --target "${targets[@]}" -- -j "$(nproc)"
+          # -k 0: keep going after a failure, so one run reports every gem that doesn't compile.
+          cmake --build "$BUILD_DIR" --config profile --target "${targets[@]}" -- -k 0 -j "$(nproc)"
 
       # Profiler gems provide the same unique 'Profiler' service, so only one can be enabled per project
       # (enable-gem and CMake configure both reject it). Swap Tracy for Optick in the same build directory:
