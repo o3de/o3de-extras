@@ -7,8 +7,8 @@
  */
 
 #include <AzCore/std/utils.h>
+#include <AzTest/AzTest.h>
 #include <ROS2/ROS2NamesBus.h>
-#include <gtest/gtest.h>
 
 // The ROS2NamesRequestBus is handled by the ROS2 system component, which is activated by the test environment.
 namespace UnitTest
