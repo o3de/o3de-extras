@@ -6,12 +6,10 @@ name: Gems Build
 #   gems-scheduled.yml     - nightly (simulation), weekly and manual runs (both groups)
 # Gem groups:
 #   simulation - LevelGeoreferencing, ROS2*, SimulationInterfaces: build + unit tests.
-#   other      - MachineLearning, OpenXRVk, TracyProfiler, XR: build only ("does it compile?").
+#   other      - MachineLearning, OpenXRVk, OptickProfiler, TracyProfiler, XR: build only ("does it compile?").
 #                Temporarily excluded:
 #                - AzQtComponentsForPython: the pyside6 3rdParty package's shiboken6 can't find the
 #                  packaged Qt libraries on Linux (works only where a system Qt6 is installed).
-#                - OptickProfiler: its CMakeLists.txt uses cmake/PatchIfNotAlreadyPatched.cmake,
-#                  removed from the engine in o3de/o3de#19998.
 #   all        - both groups in one job, so the engine compiles once.
 # Concurrency is set by the callers; a group here would clash with theirs.
 
@@ -452,9 +450,8 @@ jobs:
       # Profiler gems provide the same unique 'Profiler' service, so only one can be enabled per project
       # (enable-gem and CMake configure both reject it). Swap Tracy for Optick in the same build directory:
       # engine targets keep their flags, so only the Optick gem is compiled.
-      # Disabled until OptickProfiler stops using the removed PatchIfNotAlreadyPatched.cmake (see the header).
       - name: Build OptickProfiler
-        if: ${{ false && !cancelled() && steps.configure.outcome == 'success' && env.BUILD_OTHER == 'true' }}
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' && env.BUILD_OTHER == 'true' }}
         run: |
           "${{ env.ENGINE_PATH }}/scripts/o3de.sh" disable-gem \
             --project-path "${{ env.PROJECT_PATH }}" \

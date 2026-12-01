@@ -6,24 +6,19 @@
 #
 #
 
-# Expose some internal of Optick for better integration with 03DE
-set(OPTICK_GIT_PATCH "${CMAKE_CURRENT_SOURCE_DIR}/optick.patch")
-
-# Add Optick dependency using FetchContent
-include(FetchContent)
-FetchContent_Declare(
-    Optick
-    GIT_REPOSITORY "https://github.com/bombomby/optick.git"
-    GIT_TAG "8abd28dee1a4034c973a3d32cd1777118e72df7e" # version 1.4.0+
-    PATCH_COMMAND cmake -P "${LY_ROOT_FOLDER}/cmake/PatchIfNotAlreadyPatched.cmake" ${OPTICK_GIT_PATCH}
+# Add Optick dependency using the engine's FetchContent wrapper.
+# The patch exposes some internals of Optick for better integration with O3DE.
+o3de_fetch_content(Optick
+    VERSION "1.4.0+"
+    LICENSE "MIT"
+    GIT "https://github.com/bombomby/optick.git"
+    GIT_HASH "8abd28dee1a4034c973a3d32cd1777118e72df7e"
+    PATCH_FILES "${CMAKE_CURRENT_SOURCE_DIR}/optick.patch"
 )
 
 set(OPTICK_ENABLED ON)
 set(OPTICK_BUILD_GUI_APP OFF)
 set(OPTICK_INSTALL_TARGETS OFF)
-
-message(STATUS "OptickProfiler Gem uses https://github.com/bombomby/optick.git version 1.4.0 (License: MIT)")
-message(STATUS "      With patch: ${OPTICK_GIT_PATCH}")
 
 FetchContent_MakeAvailable(Optick)
 
