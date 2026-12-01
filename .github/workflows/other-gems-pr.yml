@@ -5,9 +5,9 @@ on:
     branches:
       - development
       - 'stabilization/**'
+    # AzQtComponentsForPython and OptickProfiler are temporarily excluded from the build (see gems-build.yml);
+    # re-add their paths when they are re-enabled.
     paths:
-      - 'Gems/AzQtComponentsForPython/**'
-      - 'Gems/ExternalProfilers/OptickProfiler/**'
       - 'Gems/ExternalProfilers/TracyProfiler/**'
       - 'Gems/MachineLearning/**'
       - 'Gems/OpenXRVk/**'
