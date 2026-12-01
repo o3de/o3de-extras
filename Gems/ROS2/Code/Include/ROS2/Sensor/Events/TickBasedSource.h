@@ -34,7 +34,8 @@ namespace ROS2
         [[nodiscard]] float GetDeltaTime(float deltaTime) const override;
 
         //! SensorPacing::Frames (default): signal the expected simulation loop time, the median frame time.
-        //! SensorPacing::SimulationTime: signal the ROS time since the previous tick. ROS2::EventSourceAdapter sets it on Start.
+        //! SensorPacing::SimulationTime: signal the ROS time since the previous tick, or the expected simulation loop time, with a
+        //! warning, when ROS time went back. ROS2::EventSourceAdapter sets it on Start.
         void SetPacing(SensorPacing pacing);
 
     private:

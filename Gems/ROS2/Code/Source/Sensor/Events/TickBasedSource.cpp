@@ -59,12 +59,26 @@ namespace ROS2
         }
 
         // SensorPacing::SimulationTime: the ROS time since the previous tick. The first tick has no previous time and uses the expected
-        // loop time.
+        // loop time, and so does a tick on which ROS time went back, for example when a rosbag providing /clock is rewound or the
+        // simulation clock is reset.
         builtin_interfaces::msg::Time now;
         ROS2ClockRequestBus::BroadcastResult(now, &ROS2ClockRequestBus::Events::GetROSTimestamp);
         const bool hasPreviousTick = m_lastTickTimestamp.sec != 0 || m_lastTickTimestamp.nanosec != 0;
-        const float simulationDeltaTime = hasPreviousTick ? ROS2Conversions::GetTimeDifference(m_lastTickTimestamp, now)
-                                                          : expectedSimulationLoopTime;
+        float simulationDeltaTime = expectedSimulationLoopTime;
+        if (hasPreviousTick)
+        {
+            const float rosDeltaTime = ROS2Conversions::GetTimeDifference(m_lastTickTimestamp, now);
+            AZ_Warning(
+                "TickBasedSource",
+                rosDeltaTime >= 0.f,
+                "ROS time went back by %.3f s, for example because a rosbag providing /clock was rewound. Using the expected loop time "
+                "for this frame and pacing from the new time.",
+                -rosDeltaTime);
+            if (rosDeltaTime >= 0.f)
+            {
+                simulationDeltaTime = rosDeltaTime;
+            }
+        }
         m_lastTickTimestamp = now;
         m_sourceEvent.Signal(AZStd::max(0.f, simulationDeltaTime));
     }

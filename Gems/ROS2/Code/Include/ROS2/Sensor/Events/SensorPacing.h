@@ -23,7 +23,9 @@ namespace ROS2
     //!  - "simulation_time": accumulate the source's delta time (for tick-based sources, the ROS time since the previous tick) and
     //!    signal on the source event closest to each deadline, keeping the remainder. The adapted frequency is then the set one on
     //!    average, also when the source rate is not a multiple of it; a costly sensor costs its full price every period. After a
-    //!    stall longer than two periods the backlog is dropped, so at most one adapted event follows a frame drop early.
+    //!    stall longer than two periods the backlog is dropped, so at most one adapted event follows a frame drop early. When ROS time
+    //!    goes back, for example when a rosbag providing /clock is rewound, tick-based sources warn and use the expected loop time for
+    //!    that frame, and pacing continues from the new time.
     enum class SensorPacing
     {
         Frames,
