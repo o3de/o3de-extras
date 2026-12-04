@@ -20,7 +20,16 @@ set(OPTICK_ENABLED ON)
 set(OPTICK_BUILD_GUI_APP OFF)
 set(OPTICK_INSTALL_TARGETS OFF)
 
+# Optick declares cmake_minimum_required(VERSION 3.2), which CMake 4.0+ rejects.
+# Raise the policy minimum for the Optick configure step only.
+# CMP0077 NEW lets the OPTICK_* variables above take precedence over Optick's option() defaults.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+
 FetchContent_MakeAvailable(Optick)
+
+unset(CMAKE_POLICY_VERSION_MINIMUM)
+unset(CMAKE_POLICY_DEFAULT_CMP0077)
 
 # Let's not clutter the root of any IDE folder structure with 3rd party dependencies
 # Setting the FOLDER makes it show up there in the solution build in VS and similarly
