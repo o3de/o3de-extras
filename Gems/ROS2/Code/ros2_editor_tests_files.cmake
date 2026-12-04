@@ -6,4 +6,6 @@
 set(FILES
     Tests/Frame/ROS2FrameComponentTest.cpp
     Tests/ROS2NamesTest.cpp
+    Tests/Sensor/EventSourceAdapterTest.cpp
+    Tests/Sensor/TickBasedSourceTest.cpp
 )

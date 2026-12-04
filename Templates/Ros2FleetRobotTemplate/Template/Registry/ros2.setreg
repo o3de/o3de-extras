@@ -11,6 +11,7 @@
         "ROS2":
         {
             "SteadyClock" : true,
+            "SensorPacing" : "frames",
             "Camera":
             {
                 "AllowPipelineModification": true

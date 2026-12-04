@@ -1,0 +1,9 @@
+{
+    "O3DE":
+    {
+        "ROS2":
+        {
+            "SensorPacing": "frames"
+        }
+    }
+}
