@@ -10,6 +10,7 @@ on:
     paths:
       - 'Gems/ExternalProfilers/TracyProfiler/**'
       - 'Gems/MachineLearning/**'
+      - 'Gems/NvCloth/**'
       - 'Gems/OpenXRVk/**'
       - 'Gems/XR/**'
       - '.github/workflows/other-gems-pr.yml'

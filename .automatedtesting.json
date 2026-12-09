@@ -5,6 +5,7 @@
         "Projects/OpenXRTest"
     ],
     "REGISTER_GEMS": [
+        "Gems/NvCloth",
         "Gems/XR",
         "Gems/OpenXRVk"
     ],
@@ -14,6 +15,7 @@
     "REGISTER_RESTRICTED": [
     ],
     "ENABLE_GEMS": [
+        "Gems/NvCloth",
         "Gems/XR",
         "Gems/OpenXRVk"
     ]

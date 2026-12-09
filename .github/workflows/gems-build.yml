@@ -6,7 +6,7 @@ name: Gems Build
 #   gems-scheduled.yml     - nightly (simulation), weekly and manual runs (both groups)
 # Gem groups:
 #   simulation - LevelGeoreferencing, ROS2*, SimulationInterfaces: build + unit tests.
-#   other      - MachineLearning, OpenXRVk, TracyProfiler, XR: build only ("does it compile?").
+#   other      - MachineLearning, NvCloth, OpenXRVk, TracyProfiler, XR: build only ("does it compile?").
 #                Temporarily excluded:
 #                - AzQtComponentsForPython: the pyside6 3rdParty package's shiboken6 can't find the
 #                  packaged Qt libraries on Linux (works only where a system Qt6 is installed).
@@ -363,7 +363,7 @@ jobs:
             # OptickProfiler is built separately: it provides the same unique 'Profiler' service as TracyProfiler.
             # AzQtComponentsForPython (needs EditorPythonBindings) is temporarily excluded, see the header.
             GEMS="$GEMS EMotionFX PhysX5 ScriptCanvas"
-            GEMS="$GEMS MachineLearning OpenXRVk TracyProfiler XR"
+            GEMS="$GEMS MachineLearning NvCloth OpenXRVk TracyProfiler XR"
           fi
           for gem in $GEMS; do
             "${{ env.ENGINE_PATH }}/scripts/o3de.sh" enable-gem \
@@ -447,7 +447,7 @@ jobs:
             exit 1
           fi
           # -k 0: keep going after a failure, so one run reports every gem that doesn't compile.
-          cmake --build "$BUILD_DIR" --config profile --target "${targets[@]}" -- -k 0 -j "$(nproc)"
+          cmake --build "$BUILD_DIR" --config profile --target "${targets[@]}" NvCloth NvCloth.Editor -- -k 0 -j "$(nproc)"
 
       # Profiler gems provide the same unique 'Profiler' service, so only one can be enabled per project
       # (enable-gem and CMake configure both reject it). Swap Tracy for Optick in the same build directory:
