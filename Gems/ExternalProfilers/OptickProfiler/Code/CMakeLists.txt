@@ -40,6 +40,12 @@ set_target_properties(
         FOLDER "3rdParty Dependencies"
 )
 
+# O3DE compiles with hidden symbol visibility by default, and Optick's OPTICK_API is empty
+# on non-MSVC platforms, so OptickCore needs default visibility to export its API.
+if(O3DE_COMPILE_OPTION_EXPORT_SYMBOLS)
+    target_compile_options(OptickCore ${O3DE_COMPILE_OPTION_EXPORT_SYMBOLS})
+endif()
+
 ly_add_target(
     NAME ${gem_name}.Static STATIC
     NAMESPACE Gem
